@@ -2,6 +2,16 @@ import os
 import pandas as pd
 import requests
 
+# Configuración: qué series bajar y en qué período
+SERIES = {
+    1: "reservas_internacionales",
+    5: "dolar_mayorista",
+    7: "tasa_badlar",
+    27: "inflacion_mensual",
+}
+DESDE = "2024-01-01"
+HASTA = "2026-11-30"
+
 
 def bajar_serie(id_variable: int, desde: str, hasta: str) -> pd.DataFrame:
     """Baja una serie de la API del BCRA y la devuelve como DataFrame."""
@@ -12,10 +22,21 @@ def bajar_serie(id_variable: int, desde: str, hasta: str) -> pd.DataFrame:
     return pd.DataFrame(r.json()["results"][0]["detalle"])
 
 
-dolar = bajar_serie(5, "2024-01-01", "2026-11-30")
+# Bajar cada serie y juntarlas
+tablas = []
+for id_variable, nombre in SERIES.items():
+    df = bajar_serie(id_variable, DESDE, HASTA)
+    df["id_variable"] = id_variable
+    df["variable"] = nombre
+    tablas.append(df)
+    print(f"{nombre}: {len(df)} filas")
 
+series = pd.concat(tablas, ignore_index=True)
+series["fecha"] = pd.to_datetime(series["fecha"])
+series = series[["fecha", "id_variable", "variable", "valor"]]
+
+# Guardar
 os.makedirs("data", exist_ok=True)
-dolar.to_csv("data/dolar.csv", index=False)
-dolar.to_parquet("data/dolar.parquet", index=False)
-
-print(f"Listo: {len(dolar)} filas guardadas en la carpeta data/")
+series.to_csv("data/series_bcra.csv", index=False)
+series.to_parquet("data/series_bcra.parquet", index=False)
+print(f"Listo: {len(series)} filas en total")

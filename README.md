@@ -4,8 +4,15 @@ Pipeline de datos en Python que extrae series económicas de la API pública del
 
 ## Qué hace hoy
 
-- Descarga la serie del **tipo de cambio mayorista** desde la API de Estadísticas Monetarias v4.0 del BCRA.
-- Guarda los datos en `data/` en formato **CSV** y **Parquet**.
+## Qué hace hoy
+
+- Descarga cuatro series de la API de Estadísticas Monetarias v4.0 del BCRA:
+  - Reservas internacionales (millones de USD)
+  - Tipo de cambio mayorista (pesos por dólar)
+  - Tasa BADLAR de bancos privados (% anual)
+  - Inflación mensual (%)
+- Las une en una sola tabla en formato largo: `fecha`, `id_variable`, `variable`, `valor`.
+- Guarda el resultado en `data/` en formato **CSV** y **Parquet**.
 
 ## Tecnologías
 
